@@ -91,3 +91,161 @@ path.write_bytes(patch(path.read_bytes().decode(),'H4sIAH5OL2sC/+19+XIbx7nvq/S1S
 print('Published SHA256',hashlib.sha256(path.read_bytes()).hexdigest())
 
 REFRESH
+
+python3 -m pip install -q --target /tmp/guideimages Pillow
+PYTHONPATH=/tmp/guideimages python3 - <<'PHOTOS'
+import re,json,base64,gzip,os,io,html,hashlib,ipaddress,socket,time,threading,collections
+from pathlib import Path
+from urllib.parse import urlparse,urljoin
+from urllib.request import Request,build_opener,HTTPRedirectHandler
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image
+Image.MAX_IMAGE_PIXELS=24000000
+out=Path('public/photos')
+out.mkdir(exist_ok=True)
+rows=json.loads(gzip.decompress(base64.b64decode(Path('venues.b64').read_bytes())))
+start=time.monotonic()
+locks=collections.defaultdict(lambda:threading.Semaphore(4))
+cache={}
+guard=threading.Lock()
+def safe(url):
+ p=urlparse(url)
+ if p.scheme!='https' or p.port not in (443,None) or p.username or not p.hostname or not all(ipaddress.ip_address(q[4][0]).is_global for q in socket.getaddrinfo(p.hostname,443)):raise ValueError()
+ return p.hostname
+class Redirect(HTTPRedirectHandler):
+ def redirect_request(self,req,fp,code,msg,headers,newurl):
+  safe(newurl)
+  return super().redirect_request(req,fp,code,msg,headers,newurl)
+def get(url,page=False):
+ if time.monotonic()-start>650:return b''
+ domain=safe(url)
+ with locks[domain]:
+  with build_opener(Redirect()).open(Request(url,headers={'User-Agent':'PhuketTripGuide/1.0'}),timeout=6) as r:
+   if page and 'html' not in r.headers.get_content_type():return b''
+   return r.read(3500000 if page else 7500000)
+def photos(page):
+ s=get(page,True).decode('utf8','ignore')
+ title=re.search(r'<title[^>]*>(.*?)</title>',s,re.I|re.S)
+ if not title or re.search('captcha|just a moment|access denied|not found|forbidden',title[1],re.I):return []
+ a=[]
+ for tag in re.findall(r'<(?:img|meta)\b[^>]+>',s,re.I):
+  attrs={k.lower():html.unescape(v) for k,_,v in re.findall(r"""([\w:-]+)=("|')(.*?)\2""",tag)}
+  meta=attrs.get('property')=='og:image'
+  if not meta and 'meta' in tag[:6]:continue
+  v=attrs.get('content') if meta else attrs.get('data-original') or attrs.get('data-src') or attrs.get('src')
+  if not v:continue
+  v=urljoin(page,v)
+  if not v.startswith('https://') or re.search(r'logo|avatar|userpic|profile|badge|sprite|icon|\.svg|advert|placeholder|staticmap|flag-|/menu|qr-code|/users/|/people/|/maps/api',v,re.I):continue
+  if 'restaurantguru.com/' in page and not re.search(r'https://img\d*\.restaurantguru\.com/',v):continue
+  if 'tripadvisor.' in page and 'photo-' not in v:continue
+  if 'wanderlog.com' in page and not (meta or 'googleusercontent.com/p/' in v or 'tripadvisor.com/media/photo' in v):continue
+  if not meta and not re.search('restaurantguru.com|tripadvisor|wanderlog|phuketkit|tapmap',page) and len(a)>0 and not re.search('gallery|slide|photo|interior|terrace|dining|restaurant|outdoor|bar-|beach.club|food',tag,re.I):continue
+  if v not in a:
+   if meta:a.insert(0,v)
+   else:a.append(v)
+  if len(a)>=10:break
+ return a
+def download(url):
+ raw=get(url)
+ im=Image.open(io.BytesIO(raw))
+ if im.format not in ('WEBP','JPEG','PNG','AVIF') or min(im.size)<160 or max(im.size)<290:return
+ im.load()
+ key=hashlib.sha256(raw).hexdigest()
+ ext={'JPEG':'jpg','PNG':'png','WEBP':'webp','AVIF':'avif'}[im.format]
+ if len(raw)>4000000:return
+ file=out/(key+'.'+ext)
+ file.write_bytes(raw)
+ return file.name
+def once(url,fn):
+ with guard:lock=cache.setdefault(url,threading.Lock())
+ if hasattr(lock,'acquire'):
+  with lock:
+   if cache[url] is lock:
+    try:cache[url]=fn(url)
+    except Exception:cache[url]=None
+ return cache[url]
+def one(i):
+ n,c,orig,pages=rows[i]
+ if i in [268,570,682]:return []
+ found={}
+ def take(url,source):
+  k=once(url,download)
+  if k:found.setdefault(k,source)
+  return len(found)>=4
+ for url,source in orig:
+  if take(url,source):break
+ if len(found)<(4 if c else 1):
+  for page in pages:
+   for url in once(page,photos) or []:
+    if take(url,page):break
+   if len(found)>=4:break
+ return list(found.items())
+order=sorted(range(len(rows)),key=lambda i:len(rows[i][2]))
+with ThreadPoolExecutor(24) as pool:result=dict(zip(order,pool.map(one,order)))
+for i in [268,570,682]:result.pop(i)
+print('Photos cached',len(list(out.iterdir())),collections.Counter(map(len,result.values())),flush=True)
+print('Missing IDs',','.join(str(i) for i,a in result.items() if not a),flush=True)
+print('Restaurants under 3',','.join(str(i) for i,a in result.items() if rows[i][1] in (1,2) and len(a)<3),flush=True)
+Path('manifest.json').write_text(json.dumps(result))
+for i,a in result.items():
+ for j,(f,p) in enumerate(a):
+  os.link(out/f,out/f'{i}-{j}.{f.split(".")[-1]}')
+for f in out.iterdir():
+ if '-' not in f.name:f.unlink()
+from pathlib import Path
+import base64,json,gzip
+site=Path('public/index.html')
+web=site.exists()
+s=(site if web else Path('Phuket_Mobile.html')).read_bytes().decode()
+raw=Path('chalong.b64').read_text().splitlines()
+assert len(raw)==4 and all(base64.b64decode(v).endswith(b'\xff\xd9') for v in raw)
+rows=json.loads(gzip.decompress(base64.b64decode(Path('venues.b64').read_bytes())))
+idx=json.load(open('manifest.json')) if web else {}
+info={}
+for i,(n,c,pics,links) in enumerate(rows):
+ if i in (268,570,682):continue
+ if web:
+  a=[['photos/'+str(i)+'-'+str(j)+'.'+f.split('.')[-1],url] for j,(f,url) in enumerate(idx[str(i)])]
+ else:
+  a=[]
+ info[i]=[n,a,pics,links[:1]]
+js=r"""
+const backyardPhotos=BACK.map(v=>['data:image/jpeg;base64,'+v,'https://thebackyardchalong.com/'])
+const venuePhotos=INFO
+for(let x of data){
+ if(x.n==='The Backyard Chalong'){x.pics=backyardPhotos;continue}
+ let rec=venuePhotos[x.i]
+ if(!rec||rec[0]!==x.n)continue
+ let [,local,original,refs]=rec
+ x.photoPage=refs[0]
+ x.pics=local.length?local:original
+}
+function fallbackPic(im){
+ let x=data[+im.dataset.i],wrap=im.closest('.gallery'),k=+im.dataset.limit
+ if(wrap){k=+(wrap.dataset.next||k);wrap.dataset.next=k+1}
+ else{k=+im.dataset.j+1}
+ if(k<x.pics.length){
+  im.dataset.j=k
+  if(wrap)im.closest('a').href=x.pics[k][1]
+  im.src=x.pics[k][0];return
+ }
+ if(wrap){im.closest('.slide').remove();if(!wrap.children.length)wrap.nextElementSibling.textContent='Фото не загрузились.'}
+ else im.remove()
+}
+function photo(x,j=0,limit=1){
+ return '<span class="picture"><span>'+icon(x.c===6?12:x.b==='Пляж'?11:x.c)+'</span>'+(x.pics[j]?'<img alt="'+esc(x.n)+'" data-i="'+x.i+'" data-j="'+j+'" data-limit="'+limit+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="fallbackPic(this)" src="'+esc(x.pics[j][0])+'">':'')+'</span>'
+}
+function gallery(x){
+ let n=Math.min(x.pics.length,4)
+ return '<div class=gallery aria-label="Фото заведения">'+x.pics.slice(0,n).map((p,j)=>anchor(p[1],photo(x,j,n),'slide')).join('')+'</div><small>'+(n>1?'Листайте фото. Нажмите на снимок, чтобы открыть источник.':n?'Нажмите на фото, чтобы открыть источник.':'')+'</small>'+ (n<3?anchor(x.photoPage||x.m,'Фото заведения ↗','smallbtn'):'')
+}
+""".replace('BACK',json.dumps(raw)).replace('INFO',json.dumps(info,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c'))
+assert s.count('function fallbackPic(im)')==1
+s=s[:s.index('function fallbackPic(im)')]+js+s[s.index('function shore(x)'):]
+s=s.replace("shoreInfo[i]||'')+mapline(x)+tapBox(x)","shoreInfo[i]||'')+mapline(x)+gallery(x)+tapBox(x)").replace("+gallery(x)+shore(x)","+shore(x)")
+assert s.count('+gallery(x)')==1
+dest=site if web else Path('out/Phuket_Mobile.html')
+dest.parent.mkdir(exist_ok=True)
+dest.write_bytes(s.encode())
+
+PHOTOS
