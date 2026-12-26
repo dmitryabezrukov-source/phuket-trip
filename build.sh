@@ -301,3 +301,51 @@ def update(s):
 path=Path('public/index.html')
 path.write_bytes(update(path.read_bytes().decode()).encode())
 RESERVATIONS
+
+# Integrate the Pudong dining panel after the daily plan.
+python3 - public/index.html <<'PUDONG'
+import json,sys,hashlib
+from pathlib import Path
+src=Path('pvg.html').read_bytes()
+assert hashlib.sha1(b'blob '+str(len(src)).encode()+b'\0'+src).hexdigest()=='e6152081e55073f954dbb78f37f10e707ec65ab4'
+p=Path(sys.argv[1])
+s=p.read_bytes().decode()
+block='''<div class="paper" id="pvgFood">
+<div class="pvLabel">Шанхай · Пудун (PVG)</div>
+<h2>ТОП мест, где поесть в аэропорту</h2>
+<button onclick="showPVG('PH')"><span>До контроля<small>Димсамы у стоек G, McDonald’s в переходе</small></span>›</button>
+<button onclick="showPVG('T')"><span>После контроля · T1<small>Blue Frog у выхода 21 · бургеры и паста</small></span>›</button>
+<button onclick="showPVG('S')"><span>После поезда · S1<small>Mutekiya и Sukiya на 4-м этаже · рамен и рис</small></span>›</button>
+<button class="pvAll" onclick="showPVG('*')">Все 10 мест и меню ›</button></div>'''
+css='''<style>
+#isle #pvgFood{padding:18px 16px;margin-bottom:24px}
+#pvgFood .pvLabel{color:#945017;font-size:14px;font-weight:650}
+#isle #pvgFood h2{font-size:21px;line-height:1.2;margin:5px 0 12px;color:#142f32}
+#isle #pvgFood button,#pvGuide button{display:flex;align-items:center;justify-content:space-between;text-align:left;background:white;border:0;border-top:1px solid #e8ebe7;border-radius:0;padding:13px 0;gap:12px;width:100%;font-size:16px;line-height:1.35;color:#09675e;font-weight:700;white-space:normal;cursor:pointer}
+#isle #pvgFood small{display:block;color:#506461;font-size:14px;font-weight:400;margin-top:3px}
+#isle #pvgFood .pvAll{background:#096057;color:white;border-radius:14px;justify-content:center;margin-top:6px}
+#pvGuide{position:fixed;inset:0;width:min(100%,850px);height:100%;height:100dvh;max-height:100%;max-width:100%;padding:0;border:0;margin:auto;background:white;color:#142f32}
+#pvGuide[open]{display:flex;flex-direction:column}
+#pvGuide::backdrop{background:#062927aa}
+#pvGuide button{flex:none;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border:0}
+#pvGuide iframe{border:0;width:100%;flex:1;min-height:0;margin-bottom:env(safe-area-inset-bottom)}
+html:has(#pvGuide[open]),body:has(#pvGuide[open]){overflow:hidden}
+</style>'''
+js='''function showPVG(zone){
+ const dialog=document.createElement('dialog')
+ dialog.id='pvGuide'
+ dialog.setAttribute('aria-label','Где поесть в аэропорту Пудун')
+ dialog.innerHTML='<button type="button">‹ Главная <span>Пудун · T1 и S1</span></button><iframe title="Еда в аэропорту Пудун"></iframe>'
+ const back=dialog.querySelector('button')
+ back.onclick=()=>dialog.close()
+ dialog.onclose=()=>dialog.remove()
+ document.body.append(dialog)
+ dialog.querySelector('iframe').srcdoc=PVGsource.replace('INITIALZONE',zone)
+ dialog.showModal()
+}
+const PVGsource='''+json.dumps(src.decode(),ensure_ascii=False).replace('<','\\u003c')+';\n'
+key='</div>`\n}\nrender();expertRoute()'
+assert s.count(key)==1 and 'pvgFood' not in s and s.count('</head>')==1
+s=s.replace('</head>',css+'</head>').replace(key,block+'\n</div>`\n}\n'+js+'render();expertRoute()')
+p.write_bytes(s.encode())
+PUDONG
