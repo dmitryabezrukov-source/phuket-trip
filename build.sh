@@ -273,3 +273,31 @@ dest.parent.mkdir(exist_ok=True)
 dest.write_bytes(s.encode())
 
 PHOTOS
+
+python3 - <<'RESERVATIONS'
+from pathlib import Path
+import re
+def update(s):
+ def sub(a,b,n=1):
+  nonlocal s
+  assert s.count(a)==n,(a,s.count(a))
+  s=s.replace(a,b)
+ sub('Брони столиков <b>47 ›','Брони столиков <b>49 ›',2)
+ sub('Все даты · 47 броней','Все даты · 49 броней')
+ sub('2 января · Сб · 6</option>','2 января · Сб · 7</option>')
+ sub('8 января · Пт · 2</option>','8 января · Пт · 3</option>')
+ sub('Ещё 6 ресторанов из броней','Ещё 7 ресторанов из броней',2)
+ k='<button type=button popovertarget=tb942>'
+ sub(k,'<button type=button popovertarget=tb941>Infuse Restaurant by Diamond Resort ›</button>'+k,2)
+ k='<div class="tc"><time>02.01 · 19:30'
+ sub(k,'''<div class="tc"><time>02.01 · 19:00</time><br><small>Дата подтверждена · WhatsApp</small><em>19:00 — время из запроса. Уточните его у ресторана.</em><h3>Infuse Restaurant by Diamond Resort</h3><a href="https://www.google.com/maps/search/?api=1&amp;query=Infuse%20Restaurant%20by%20Diamond%20Resort%20106%20Soi%20Cherngtalay%2014%20Phuket" target=_blank>★ 4,8 · 649 отзывов · Google Maps ›</a><p><b>Тайская и европейская</b><br>Ресторан при отеле в Банг-Тао. Подают белого снэппера, лосося с рисом и пиццу.</p><p><b>Ребёнку</b> · «Маргарита» или лосось с рисом. Соус карри попросите отдельно.</p><p>Запрошен один стол на 6 взрослых и 3 детей.</p><aside><b>От Cassia Phuket</b><br>На машине · ≈ 2,6 км · 8–13 мин<br>Пешком · ≈ 2,6 км · 30–42 мин</aside><footer><a class=tbWa href="https://wa.me/66622455704" target=_blank>WhatsApp</a><button popovertarget="tb941">Где поесть с семьёй ›</button></footer></div>'''+k)
+ k='<div class="tc"><time>08.01 · 19:30'
+ sub(k,'''<div class="tc"><time>08.01 · 19:00</time><br><small>Подтверждено · WhatsApp</small><em>Вне плана дня. В 16:50 — отправление с сафари. Время возвращения в отель неизвестно.</em><h3>The Sundeck Phuket</h3><a href="https://www.google.com/maps/search/?api=1&amp;query=The+Sundeck+kata+Phuket+Thailand" target=_blank>★ 4,5 · 1 108 отзывов · Google Maps ›</a><p><b>Средиземноморская и тайская</b><br>Терраса над Ката-Ной. В меню лосось с манго и карри с креветками. Дорога в гору, удобнее на такси.</p><p><b>Ребёнку</b> · Пицца «Маргарита»</p><p>Стол на 9 гостей.</p><aside><b>От Avista Grande</b><br>На машине · ≈ 4,6 км · 10–22 мин<br>Пешком · ≈ 4,1 км · 54–70 мин</aside><footer><a class=tbWa href="https://wa.me/66640623602" target=_blank>WhatsApp</a><button popovertarget="tb22" onclick="if(typeof detail==='function'){event.preventDefault();detail(599)}">Где поесть с семьёй ›</button></footer></div>'''+k)
+ k='<div popover class=tbPop id="tb973">'
+ sub(k,'''<div popover class=tbPop id="tb941"><button popovertarget="tb941">Закрыть ×</button><h3>Infuse Restaurant by Diamond Resort</h3><p>Банг-Тао · 106 Soi Cherngtalay 14. На 2 января подтверждена дата. В запросе указан один стол на 9 гостей в 19:00.</p><p>Лосось с рисом, белый снэппер и пицца «Маргарита» — 1 410 ฿ без напитков и сборов.</p><a href="https://restaurantinfuse.com/online-menu/" target="_blank">Меню ↗</a> · <a href="https://wa.me/66622455704" target="_blank">WhatsApp ↗</a></div><div popover class=tbPop id="tb22"><button popovertarget="tb22">Закрыть ×</button><h3>The Sundeck Phuket</h3><p>8 января в 19:00 · 9 гостей. Вне плана дня, возвращение с сафари неизвестно.</p><p>Ресторан с видом на Ката-Ной. Лосось с манго, карри с креветками и пицца «Маргарита».</p><a href="https://thesundeckphuket.com/reservation/" target="_blank">Сайт ресторана ↗</a> · <a href="https://wa.me/66640623602" target="_blank">WhatsApp ↗</a></div>'''+k)
+ assert len(re.findall(r'<time>..[.].. · ',s))==49 and 'noindex' in s
+ return s
+
+path=Path('public/index.html')
+path.write_bytes(update(path.read_bytes().decode()).encode())
+RESERVATIONS
