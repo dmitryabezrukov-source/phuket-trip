@@ -104,6 +104,9 @@ Image.MAX_IMAGE_PIXELS=24000000
 out=Path('public/photos')
 out.mkdir(exist_ok=True)
 rows=json.loads(gzip.decompress(base64.b64decode(Path('venues.b64').read_bytes())))
+for i,pages in {"263":["https://linktr.ee/tipicophuket"],"330":["https://www.foodyas.com/TH/Phuket/378058072065271/Babushka-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5-%D0%B1%D0%BB%D1%8E%D0%B4%D0%B0-%D0%B8-%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D1%8B-%D0%BD%D0%B0-%D0%9F%D1%85%D1%83%D0%BA%D0%B5%D1%82%D0%B5"],"350":["https://tapmap.net/en/p/sweet-dream-restaurent-bar-lmf0ngg0"],"431":["https://www.e-table.asia/listing/traveller-s-coffee/"],"447":["https://www.e-table.asia/listing/the-espresso-bar-kamala/","https://www.tripadvisor.co.uk/Restaurant_Review-g1379324-d26227502-Reviews-The_Espresso_Bar_Kamala-Kamala_Kathu_Phuket.html"],"491":["https://www.top-rated.online/cities/Wichit/place/p/15459944/Shiba%2BCoffee%2BHouse"],"495":["https://coby-phuket.com/","https://phuketkit.com/restaurants/coby/"],"499":["https://www.foodyas.com/TH/Phuket/378058072065271/Babushka-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5-%D0%B1%D0%BB%D1%8E%D0%B4%D0%B0-%D0%B8-%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D1%8B-%D0%BD%D0%B0-%D0%9F%D1%85%D1%83%D0%BA%D0%B5%D1%82%D0%B5"],"501":["https://www.restaurants10.com/TH/Kathu/115673878282573/Greenfield-Cafe-and-restaurant"],"510":["https://tapmap.net/p/blossom-cafe-bar-q7bnqimo"],"526":["https://partybody.com/venue/fave-cafe-bar/","https://phuketkit.com/restaurants/fave-cafe-bar/"],"531":["https://www.wongnai.com/restaurants/3305768fO-bellinee-s-bake-brew-%E0%B8%AB%E0%B8%B2%E0%B8%94%E0%B8%AA%E0%B8%B8%E0%B8%A3%E0%B8%B4%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B9%8C-%E0%B8%88-%E0%B8%A0%E0%B8%B9%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%95"],"532":["https://nearo.guide/phuket/places/843-pizza-house-57","https://xplorephuket.com/phuket-places/sakhu/eateries/pizza-house-57/"],"538":["https://wanderlog.com/place/details/13100534/aroonsawat-cafe","https://www.tripadvisor.com/LocationPhotoDirectLink-g1224250-d30474377-i774302766-Aroonsawat_Cafe-Choeng_Thale_Thalang_District_Phuket.html"],"562":["https://untappd.com/v/beer-bank-kata/11735950"],"568":["https://retrosportsbarkamala.com/"],"619":["https://www.parma-thailand.com/about-3","https://www.parma-thailand.com/"],"635":["https://bangkokbobs.com/phuket","https://www.phuket101.net/bangkok-bobs-phuket/","https://www.evephuket.com/venues/bangkok-bob-s-phuket/"],"645":["https://mindtrip.ai/restaurant/nai-thon-phuket/moonlight-bistro-naithon/re-97j8sjO5"],"648":["https://naithon.com/en/restaurant/"],"649":["https://xplorephuket.com/phuket-places/sakhu/eateries/pizza-house-57/","https://nearo.guide/phuket/places/843-pizza-house-57"],"650":["https://www.tripadvisor.co.uk/Restaurant_Review-g1231756-d34222764-Reviews-Good_Thai_Food-Nai_Thon_Thalang_District_Phuket.html"],"654":["https://yandex.com.ge/maps/org/v_gostyakh_u_bori/129253235707/"],"655":["https://www.pullmanphuketarcadia.com/dine-imbibe/azur-by-night/","https://www.pullmanphuketarcadia.com/offers/azur-by-night/"],"658":["https://www.pullmanphuketarcadia.com/dine-imbibe/c-bar/"],"661":["https://www.sugarmarinahotel.com/restaurant/happyman-cafe-kata-beach/","https://www.sugarmarinahotel.com/blog/happyman-cafe-naithon-beach/"],"670":["https://yandex.com.ge/maps/org/v_gostyakh_u_bori/129253235707/"],"674":["https://www.auraphuket.com/","https://www.tripadvisor.com/Restaurant_Review-g1215780-d32871205-Reviews-Aura_Restaurant_Kata-Karon_Phuket.html"],"679":["https://www.top-rated.online/cities/Wichit/place/p/15459944/Shiba%2BCoffee%2BHouse"],"683":["https://yandex.com/maps/org/136257017566/"],"685":["https://yandex.com/maps/org/izba_kitchen/195804227696/","https://www.findglocal.com/TH/Amphoe-Thalang/520130684506770/IZBA-Kitchen---%D0%98%D0%97%D0%91%D0%90-%D0%B4%D0%BE%D0%BC%D0%B0%D1%88%D0%BD%D1%8F%D1%8F-%D0%BA%D1%83%D1%85%D0%BD%D1%8F"],"689":["https://www.foodyas.com/TH/Phuket/378058072065271/Babushka-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5-%D0%B1%D0%BB%D1%8E%D0%B4%D0%B0-%D0%B8-%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D1%8B-%D0%BD%D0%B0-%D0%9F%D1%85%D1%83%D0%BA%D0%B5%D1%82%D0%B5"],"690":["https://www.restaurants10.com/TH/Kathu/115673878282573/Greenfield-Cafe-and-restaurant"],"691":["https://yandex.com/maps/org/naiyang_center/200847498347/"],"693":["https://www.torbeens.com/page112170256.html"],"694":["https://www.moyakuhnyaphuket.com/","https://www.wongnai.com/restaurants/3531991jv-moya-kuhnya"],"705":["https://www.phuket101.net/summore-day-cafe/","https://blogger-thailand.com/post/summore-day-cafe-rawai-sea-views-from-a-long-deck","https://www.phuket.net/directory/profile/summore-day/"],"707":["https://www.tripadvisor.com/Restaurant_Review-g1215781-d31083282-Reviews-Solstice_Naithon-Phuket_Town_Phuket.html"],"708":["https://www.catchbeachclub.com/gallery/"],"709":["https://carpediemphuket.com/beach-club/","https://carpediemphuket.com/"],"710":["https://www.banyantree.com/thailand/phuket/dining/rava-beach-club?DestinAsian=","https://www.phuket101.net/rava-beach-club/"],"711":["https://www.phuket101.net/xana-beach-club/","https://www.openrice.com/en/phuket/r-xana-beach-club-thalang-multi-national-seafood-r1475009/photos"],"712":["https://www.phuket101.net/nomad-beach-club/","https://restaurantguru.com/Nomad-Beach-Club-Phuket-Thep-Kasattri"],"713":["https://www.phuket101.net/coast-beach-club/"],"720":["https://naithon.com/en/restaurant/"],"721":["https://www.anantara.com/en/layan-phuket/restaurants/luna-rooftop"],"722":["https://www.pavilionshotels.com/destinations/phuket/the-pavilions-phuket/dining/bar-and-restaurants/","https://phuket-lives.com/360bar/"],"733":["https://www.barracudaphuket.com/restaurant/"],"734":["https://www.phuket101.net/cafe-del-mar-phuket/"],"735":["https://phuket.intercontinental.com/dining/pine-beach-bar","https://www.phuket101.net/pine-beach-bar-phuket/"],"736":["https://www.phuket101.net/smile-bar-on-kamala-beach/","https://restaurantguru.com/Smile-Restaurant-Kammala"],"738":["https://www.kamalabeergarden.com/","https://www.phuket101.net/kamala-beergarden/"],"739":["https://www.thenaiharn.com/dining/rock-salt/"],"743":["https://phuketprivateparty.com/reggae-bar-nai-harn-beach-phuket/"],"744":["https://chalongbayrum.com/bar-restaurant","https://thedistilleryphuket.com/"],"750":["https://www.cocktayl.co/bars/dibuk-house/12205/about","https://www.phuket.net/directory/profile/dibuk-house/"],"752":["https://www.thefoolspeakeasy.com/photo-gallery.php","https://www.theinfatuation.com/phuket/reviews/the-fool"],"756":["https://restaurantguru.com/Lucky-shot-sports-bar-kathu-Phuket-Kathu"],"758":["https://nearo.guide/phuket/places/802-jungle-cafe-restaurant-hideaway-jungle-bar"],"760":["https://www.wongnai.com/restaurants/776177uJ-long-doo-bar-restaurant"],"762":["https://www.theslatephuket.com/dining/rivet-rebar.html","https://www.koktailmagazine.com/restaurant/rivet-rebar/"],"764":["https://blackginger.com/gallery/","https://theslatephuket.com/dining/black-ginger.html"],"766":["https://www.phuket101.net/m-beach-club-mai-khao-beach/","https://www.phuketexperience.app/en/place/1215-m-beach-club-jw-marriott-phuket"],"767":["https://sripanwa.com/gallery/gallerybaba-nest"],"768":["https://thecovephuket.com/gallery/"],"769":["https://www.bandaragroup.com/bandara-beach-phuket/flamingo/"],"770":["https://www.phuket101.net/the-beach-bar/"],"771":["https://www.sripanwa.com/gallery/gallerybaba-poolclub/"],"773":["https://holidayinnsurin.com/champions-sports-bar/"],"778":["https://restaurantguru.com/Port-of-Call-Bar-and-Restaurant-By-Ao-Po-Grand-Marina-Pa-Klok-2"],"779":["https://www.yamusocial.com/gallery"],"780":["https://www.phuketvagabonds.com/the-club-house-and-ground"],"781":["https://restaurantguru.com/Supalai-Beach-Club-Pa-Klok"],"783":["https://liberty-cafe.com/gallery"],"785":["https://tapmap.net/p/island-bang-tao","https://restaurantguru.com/island-Choeng-Thale"]}.items():
+ rows[int(i)][3][:0]=pages
+fixed={i for ids,photoset in json.loads(''.join(Path('seaview.part'+str(j)).read_text() for j in range(4))).values() for i in ids}
 start=time.monotonic()
 locks=collections.defaultdict(lambda:threading.Semaphore(4))
 cache={}
@@ -164,14 +167,27 @@ def once(url,fn):
     try:cache[url]=fn(url)
     except Exception:cache[url]=None
  return cache[url]
+old={}
+origin='https://phuket-trip.onrender.com/'
+try:
+ prior=build_opener().open(origin,timeout=15).read(18000000).decode()
+ old=json.JSONDecoder().raw_decode(prior.split('const venuePhotos=',1)[1])[0]
+ print('Previous photo entries',len(old),flush=True)
+except Exception:print('Use venue sources',flush=True)
+aliases={526:193,645:534,661:537,708:211,709:621,758:331,761:333,779:339,658:718}
 def one(i):
  n,c,orig,pages=rows[i]
- if i in [268,570,682]:return []
+ if i in [268,570,682] or i in fixed:return []
  found={}
  def take(url,source):
   k=once(url,download)
   if k:found.setdefault(k,source)
   return len(found)>=4
+ for item in (i,aliases.get(i)):
+  if str(item) not in old:continue
+  for path,src in old[str(item)][1]:
+   if re.fullmatch(r'photos/[0-9]+-[0-3]\.(jpg|webp|png|avif)',path):take(origin+path,src)
+ if len(found)>=4 or (found and c not in [1,2] and i not in aliases):return list(found.items())
  for url,source in orig:
   if take(url,source):break
  if len(found)<(4 if c else 1):
@@ -182,7 +198,11 @@ def one(i):
  return list(found.items())
 order=sorted(range(len(rows)),key=lambda i:len(rows[i][2]))
 with ThreadPoolExecutor(24) as pool:result=dict(zip(order,pool.map(one,order)))
-for i in [268,570,682]:result.pop(i)
+for i in [268,570,682,*fixed]:result.pop(i)
+for i,j in aliases.items():
+ if j in result:result[i]=list(dict(result[i]+result[j]).items())[:4]
+for n in range(0,len(rows),100):
+ print('EXT',n,','.join(''.join({'jpg':'j','webp':'w','png':'p','avif':'a'}[f.split('.')[-1]] for f,_ in result.get(i,[])) or '-' for i in range(n,min(n+100,len(rows)))),flush=True)
 print('Photos cached',len(list(out.iterdir())),collections.Counter(map(len,result.values())),flush=True)
 print('Missing IDs',','.join(str(i) for i,a in result.items() if not a),flush=True)
 print('Restaurants under 3',','.join(str(i) for i,a in result.items() if rows[i][1] in (1,2) and len(a)<3),flush=True)
@@ -193,7 +213,7 @@ for i,a in result.items():
 for f in out.iterdir():
  if '-' not in f.name:f.unlink()
 from pathlib import Path
-import base64,json,gzip
+import base64,json,gzip,hashlib
 site=Path('public/index.html')
 web=site.exists()
 s=(site if web else Path('Phuket_Mobile.html')).read_bytes().decode()
@@ -201,17 +221,20 @@ raw=Path('chalong.b64').read_text().splitlines()
 assert len(raw)==4 and all(base64.b64decode(v).endswith(b'\xff\xd9') for v in raw)
 rows=json.loads(gzip.decompress(base64.b64decode(Path('venues.b64').read_bytes())))
 idx=json.load(open('manifest.json')) if web else {}
+bundles=Path('seaview.json').read_text() if not web else ''.join(Path('seaview.part'+str(j)).read_text() for j in range(4))
+assert hashlib.sha256(bundles.encode()).hexdigest()=='f4e42c5666d19f59eba1f38deb279fb71ee2d337507bc584ee0f106749db9168'
 info={}
 for i,(n,c,pics,links) in enumerate(rows):
  if i in (268,570,682):continue
  if web:
-  a=[['photos/'+str(i)+'-'+str(j)+'.'+f.split('.')[-1],url] for j,(f,url) in enumerate(idx[str(i)])]
+  a=[['photos/'+str(i)+'-'+str(j)+'.'+f.split('.')[-1],url] for j,(f,url) in enumerate(idx.get(str(i),[]))]
  else:
   a=[]
  info[i]=[n,a,pics,links[:1]]
 js=r"""
 const backyardPhotos=BACK.map(v=>['data:image/jpeg;base64,'+v,'https://thebackyardchalong.com/'])
 const venuePhotos=INFO
+const viewBundles=BUNDLES
 for(let x of data){
  if(x.n==='The Backyard Chalong'){x.pics=backyardPhotos;continue}
  let rec=venuePhotos[x.i]
@@ -220,6 +243,7 @@ for(let x of data){
  x.photoPage=refs[0]
  x.pics=local.length?local:original
 }
+for(const [ids,photoset] of Object.values(viewBundles))for(const i of ids)data[i].pics=photoset
 function fallbackPic(im){
  let x=data[+im.dataset.i],wrap=im.closest('.gallery'),k=+im.dataset.limit
  if(wrap){k=+(wrap.dataset.next||k);wrap.dataset.next=k+1}
@@ -239,9 +263,9 @@ function gallery(x){
  let n=Math.min(x.pics.length,4)
  return '<div class=gallery aria-label="Фото заведения">'+x.pics.slice(0,n).map((p,j)=>anchor(p[1],photo(x,j,n),'slide')).join('')+'</div><small>'+(n>1?'Листайте фото. Нажмите на снимок, чтобы открыть источник.':n?'Нажмите на фото, чтобы открыть источник.':'')+'</small>'+ (n<3?anchor(x.photoPage||x.m,'Фото заведения ↗','smallbtn'):'')
 }
-""".replace('BACK',json.dumps(raw)).replace('INFO',json.dumps(info,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c'))
-assert s.count('function fallbackPic(im)')==1
-s=s[:s.index('function fallbackPic(im)')]+js+s[s.index('function shore(x)'):]
+""".replace('BACK',json.dumps(raw)).replace('BUNDLES',bundles).replace('INFO',json.dumps(info,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c'))
+assert s.count("function fallbackPic(im)")==1
+s=s[:s.index("function fallbackPic(im)")]+js+s[s.index("function shore(x)"):]
 s=s.replace("shoreInfo[i]||'')+mapline(x)+tapBox(x)","shoreInfo[i]||'')+mapline(x)+gallery(x)+tapBox(x)").replace("+gallery(x)+shore(x)","+shore(x)")
 assert s.count('+gallery(x)')==1
 dest=site if web else Path('out/Phuket_Mobile.html')
